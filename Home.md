@@ -14,7 +14,7 @@ Alternatively, replace Get[Environment["WM_SIGNAL"]] with Get["<PATH_TO_SRC_SIGN
 
 Compiled functions are used throughout examples with CompilationTarget -> "C", replace with CompilationTarget -> "WVM" if no C compiler is available.
 
-EXAMPLE-00: Initialization
+[EXAMPLE-00](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-00): Initialization
 
 EXAMPLE-01: Frequency identification
 
