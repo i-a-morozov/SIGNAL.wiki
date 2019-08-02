@@ -31,7 +31,7 @@ S$SET$VARIABLES[                         (* -- re-initialization of basic variab
 (* Global basic variables and parameters can be printed by S$PRINT$VARIABLES[] or with option "Verbose" in S$SET$VARIABLES[] *)
 S$PRINT$VARIABLES[]                 (* -- print global variables, parametes and plot window data *)
 ```
-
+![](https://github.com/i-a-morozov/WIKI/blob/master/e00p1.png)
 ```Mathematica
 (* S$PROCESS[] function is not re-initialized by S$SET$VARIABLES[], but it can be changed manualy *)
 (* This function is applied to the input signal before the application of window *)
