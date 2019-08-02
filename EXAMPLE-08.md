@@ -148,8 +148,8 @@ extern \"C\" {
 EXTERN_C DLLEXPORT int fma(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res){
 	MTensor A ;
 	A = MArgument_getMTensor(Args[0]) ;
-    fma_(MTensor_getRealDataMacro(A)) ;
-    MArgument_setMTensor(Res,A) ;
+        fma_(MTensor_getRealDataMacro(A)) ;
+        MArgument_setMTensor(Res,A) ;
 	return LIBRARY_NO_ERROR ;
 }
 " ;
@@ -209,11 +209,11 @@ SUBROUTINE FMA(DATA)
 	SIGNAL = CMPLX(Q1(1:NUM:1),P1(1:NUM:1),RK)
 	FRE(1) = SEARCH(2,SIGNAL)
 	SIGNAL = CMPLX(Q1(NUM+1:2*NUM:1),P1(NUM+1:2*NUM:1),RK)
-    FRE(2) = SEARCH(2,SIGNAL)
+        FRE(2) = SEARCH(2,SIGNAL)
 	SIGNAL = CMPLX(Q2(1:NUM:1),P2(1:NUM:1),RK)
 	FRE(3) = SEARCH(2,SIGNAL)
 	SIGNAL = CMPLX(Q2(NUM+1:2*NUM:1),P2(NUM+1:2*NUM:1),RK)
-    FRE(4) = SEARCH(2,SIGNAL)
+        FRE(4) = SEARCH(2,SIGNAL)
 
 	DATA(1) = Q1(1)
 	DATA(2) = Q2(1)
