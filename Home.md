@@ -6,7 +6,7 @@ Example data is assumed to be located in the same directory with '**examples.nb*
 
 In examples source code is loaded using environment variable WM_SIGNAL, which points to 'SRC_SIGNAL'.
 
-Alternatively, replace Get[Environment["WM_SIGNAL"]] with Get["<PATH_TO_SRC_SIGNAL>/SRC_SIGNAL"] or copy 'SRC_SIGNAL' to notebook and evaluate the code.
+Alternatively, use Get["<PATH_TO_SRC_SIGNAL>/SRC_SIGNAL"] or copy 'SRC_SIGNAL' to notebook and evaluate the code.
 
 Compiled functions are used throughout examples with CompilationTarget -> "C", replace with CompilationTarget -> "WVM" if no C compiler is available.
 
