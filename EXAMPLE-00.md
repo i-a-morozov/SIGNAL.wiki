@@ -1,1 +1,1 @@
-EXAMPLE-00
+#EXAMPLE-00: Initialization
