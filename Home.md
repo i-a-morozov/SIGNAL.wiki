@@ -16,23 +16,23 @@ Compiled functions are used throughout examples with CompilationTarget -> "C", r
 
 [EXAMPLE-00](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-00): Initialization
 
-EXAMPLE-01: Frequency identification
+[EXAMPLE-01](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-01): Frequency identification
 
-EXAMPLE-02: Quasiperiodic decomposition
+[EXAMPLE-02](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-02): Quasiperiodic decomposition
 
-EXAMPLE-03: Quasiperiodic decomposition and FMA functions (symplectic map)
+[EXAMPLE-03](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-03): Quasiperiodic decomposition and FMA functions (symplectic map)
 
-EXAMPLE-04: Frequency Map Analysis (FMA)
+[EXAMPLE-04](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-04): Frequency Map Analysis (FMA)
 
-EXAMPLE-05: Fractal Dimension Estimation (FDE)
+[EXAMPLE-05](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-05): Fractal Dimension Estimation (FDE)
 
-EXAMPLE-06: Fast Lyapunov Indicator (FLI)
+[EXAMPLE-06](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-06): Fast Lyapunov Indicator (FLI)
 
-EXAMPLE-07: The Smaller and the Generalized Alignment Indices (SALI & GALI)
+[EXAMPLE-07](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-07): The Smaller and the Generalized Alignment Indices (SALI & GALI)
 
-EXAMPLE-08: frequency.f90
+[EXAMPLE-08](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-08): frequency.f90
 
-EXAMPLE-09: Frequency correction
+[EXAMPLE-09](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-09): Frequency correction
 
 # REFERENCES
 ## FMA
