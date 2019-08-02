@@ -1,12 +1,8 @@
 # SIGNAL EXAMPLES
 
-Collection of examples for SIGNAL code (quasiperiodic decomposition and chaos indicators).
+Collection of examples for **SIGNAL** code (quasiperiodic decomposition and chaos indicators in WM version 12+). **SIGNAL** source code is located in 'SRC_SIGNAL'.
 
-WM, version 12+ is required
-
-SIGNAL source code is located in 'SRC_SIGNAL' (distributed separately).
-
-Example data is assumed to be located in the same directory with 'examples.nb'.
+Example data is assumed to be located in the same directory with '**examples.nb**'.
 
 In examples source code is loaded using environment variable WM_SIGNAL, which points to 'SRC_SIGNAL'.
 
