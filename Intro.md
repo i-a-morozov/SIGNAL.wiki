@@ -1,4 +1,4 @@
-# SIGNAL EXAMPLES, 2019, I.A.MOROZOV@INP.NSK.SU
+# SIGNAL EXAMPLES
 
 Collection of examples for SIGNAL code (quasiperiodic decomposition and chaos indicators).
 
