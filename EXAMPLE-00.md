@@ -50,3 +50,8 @@ S$PROCESS = Function[Subtract[Slot[1],Mean[Slot[1]]]]
 S$PROCESS = Function[Subtract[Slot[1],S$MEAN[Slot[1]]]] 
 (* #1 - S$MEAN[#1] & *)
 ```
+```Mathematica
+(* Even better S$PROCESS function is S$WEIGHTED$MEAN (not default) *) 
+S$PROCESS = Function[Subtract[Slot[1],S$WEIGHTED$MEAN[Slot[1]]]] 
+#1-S$WEIGHTED$MEAN[#1]&
+```
