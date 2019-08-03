@@ -74,7 +74,7 @@ ListPlot[
 ```
 ![](https://github.com/i-a-morozov/WIKI/blob/master/e01p1.png)
 ```Mathematica
-(* Effect at low frequencies can be reduced with S$MEAN function *)
+(* Effect at low frequencies can be reduced with S$MEAN or S$WEIGHTED$MEAN function *) 
 S$PROCESS = Function[Subtract[Slot[1],S$MEAN[Slot[1],1]]] ;
 FS1 = S$SPECTRA[Times[Take[S$PROCESS[SG1],S$WINDOW$LENGTH],S$WINDOW$DATA]] ;
 FS2 = S$SPECTRA[Times[Take[S$PROCESS[SG2],S$WINDOW$LENGTH],S$WINDOW$DATA]] ;
@@ -82,23 +82,20 @@ PP1 = S$FIND$PEAKS[1,FS1]
 PP2 = S$FIND$PEAKS[4,FS2]
 PP1 = Point[Transpose[List[PP1,Part[FS1,PP1]]]] ;
 PP2 = Point[Transpose[List[PP2,Part[FS2,PP2]]]] ;
-ListPlot[
-	List[FS1,FS2],
-	PlotRange -> All,
-	AspectRatio -> 1/2,
-	ImageSize -> 600,
-	PlotTheme -> "Detailed",
-	PlotStyle -> List[Red,Blue],
-	Joined -> True,
-	Epilog -> List[
-		Black,
-		PointSize[Large],
-		PP1,
-		PP2
-	]
-]
+PL1 = ListPlot[List[FS1,FS2], PlotRange -> List[All,List[-8,0]], AspectRatio -> 1/2, ImageSize -> 600, PlotTheme -> "Detailed", PlotStyle -> List[Red,Blue], Joined -> True, Epilog -> List[Black,PointSize[Large],PP1,PP2]] ;
+S$PROCESS = Function[Subtract[Slot[1],S$WEIGHTED$MEAN[Slot[1]]]] ;
+FS1 = S$SPECTRA[Times[S$PROCESS[Take[SG1,S$WINDOW$LENGTH]],S$WINDOW$DATA]] ;
+FS2 = S$SPECTRA[Times[S$PROCESS[Take[SG2,S$WINDOW$LENGTH]],S$WINDOW$DATA]] ;
+PP1 = S$FIND$PEAKS[1,FS1] 
+PP2 = S$FIND$PEAKS[4,FS2]
+PP1 = Point[Transpose[List[PP1,Part[FS1,PP1]]]] ;
+PP2 = Point[Transpose[List[PP2,Part[FS2,PP2]]]] ;
+PL2 = ListPlot[List[FS1,FS2], PlotRange -> List[All,List[-8,0]], AspectRatio -> 1/2, ImageSize -> 600, PlotTheme -> "Detailed", PlotStyle -> List[Red,Blue], Joined -> True, Epilog -> List[Black,PointSize[Large],PP1,PP2]] ;
+Grid[List[List[PL1],List[PL2]]]
 (* Set to default *)
 S$PROCESS = Function[Subtract[Slot[1],Mean[Slot[1]]]] ;
+(* {218} *)
+(* {218,436,373,155} *)
 (* {218} *)
 (* {218,436,373,155} *)
 ```
