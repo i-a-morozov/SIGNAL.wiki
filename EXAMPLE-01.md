@@ -20,7 +20,7 @@ Get[Environment["WM_SIGNAL"]]
 ```
 ```Mathematica
 (* Re-initialization of basic variables and parameters *)
-S$SET$VARIABLES[                     (* -- re-initiallization of basic variables and parameters *)
+S$SET$VARIABLES[                         (* -- re-initiallization of basic variables and parameters *)
 	1,                               (* -- signal sampling rate (integer) *)
 	False,                           (* -- complex input signal flag (true or false) *)
 	1,                               (* -- cosine window order (positive integer or real) *)
