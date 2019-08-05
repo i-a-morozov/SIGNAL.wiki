@@ -42,3 +42,4 @@ Compiled functions are used throughout examples with **CompilationTarget -> "C"*
 ## SALI & GALI
 1. Skokos C.., Manos T., The Smaller (SALI) and the Generalized (GALI) Alignment Indices: Efficient Methods of Chaos Detection
 ## MaTeX
+1. https://github.com/szhorvat/MaTeX/releases
