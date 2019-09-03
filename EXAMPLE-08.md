@@ -1,11 +1,11 @@
-# **frequency.f90**
+# **signal.f90**
 
 ```Mathematica
-(* File frequency.f90 contains simplified FORTRAN implementation of S$FREQUENCY[] function *)
+(* File signal.f90 contains simplified FORTRAN implementation of S$FREQUENCY[] function *)
 (* Input signal (real or complex) should have power of two length *)
-(* Parameters should be modified in FREQUENCY.F90 file *)
+(* Parameters should be modified in signal.f90 file *)
 (* NUM -- signal length (integer) *)
-(* FLA -- complex flag (integer), FLA=1(2) should be used for complex(real) input signal) *)
+(* FLA -- complex flag (integer), FLA=0(1) should be used for real(complex) input signal) *)
 ```
 ```Mathematica
 (* Load SIGNAL code (SRC_SIGNAL) *)
@@ -28,42 +28,45 @@ FRE - REF
 ```
 ```Mathematica
 (* Generate and run external program *)
-(* Parameters <NUM> = 2048 and <FLA> = 2 should be changed in frequency.f90 file *)
+(* Parameters <NUM> = 2048 and <FLA> = 0 should be changed in signal.f90 file *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
 (* Program *)
 PRO = "
 PROGRAM EXAMPLE
-  USE FREQUENCY, ONLY: SEARCH
+  USE SIGNAL
   IMPLICIT NONE
-  INTEGER,PARAMETER :: RK=SELECTED_REAL_KIND(15,307)
-  INTEGER,PARAMETER :: NUM = 2048
-  REAL(RK),PARAMETER :: PI=3.141592653589793238460_RK
-  REAL(RK),PARAMETER :: TWO_PI=2.0_RK*PI
   COMPLEX(RK),DIMENSION(NUM) :: ARR
+  COMPLEX(RK),DIMENSION(NUM) :: WIN
+  COMPLEX(RK) :: TOT
   INTEGER :: I
   DO I=1,NUM,1
     ARR(I)=SIN(2._RK*PI*0.123456789_RK*REAL(I,RK))
   END DO
   ARR=ARR+0.1_RK
-  WRITE(*,*) SEARCH(2,ARR)
+  CALL WINDOW(2,WIN)
+  TOT = SUM(WIN)
+  WRITE(*,*) FREQUENCY(TOT,WIN,ARR)
 END PROGRAM EXAMPLE
 " ;
 (* Export program *)
 Export["example.f90",PRO,"String"] ;
 (* Compile *)
-Run["gfortran -o frequency -O3 -ffast-math -march=native frequency.f90 example.f90"] ;
+Run["gfortran -o example -O3 -ffast-math -march=native signal.f90 example.f90"] ;
 (* Run *)
-RES = RunProcess["./frequency","StandardOutput"] ;
+RES = RunProcess["./example","StandardOutput"] ;
 RES = First[ImportString[RES,"List"]]
 (* Check result *)
 FRE-RES
+(* Clean *)
+Run["rm example example.f90 signal.mod"]
 (* 0.123457 *)
-(* 2.27596*10^-15 *)
+(* 2.02616*10^-15 *)
+(* 0 *)
 ```
 ```Mathematica
 (* Generate library (frequency computation) *)
-(* Parameters <NUM> = 2048 and <FLA> = 2 should be changed in frequency.f90 file *)
+(* Parameters <NUM> = 2048 and <FLA> = 0 should be changed in frequency.f90 file *)
 (* Wrapper *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
@@ -77,13 +80,13 @@ DLLEXPORT int WolframLibrary_initialize(WolframLibraryData libData){
 	return 0 ;
 }			
 extern \"C\" {
-	mreal task_(mcomplex a[]) ;
+	mreal example_(mcomplex a[]) ;
 } 	
-EXTERN_C DLLEXPORT int task(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res){
+EXTERN_C DLLEXPORT int example(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res){
 	MTensor signal ;
 	double frequency ; 
 	signal = MArgument_getMTensor(Args[0]) ;
-	frequency = task_(MTensor_getComplexDataMacro(signal)) ;
+	frequency = example_(MTensor_getComplexDataMacro(signal)) ;
 	MArgument_setReal(Res,frequency) ;
 	return LIBRARY_NO_ERROR ;
 }
@@ -92,25 +95,23 @@ EXTERN_C DLLEXPORT int task(WolframLibraryData libData, mint Argc, MArgument *Ar
 Export["wrapper.cc",WRA,"String"] ;
 (* Program *)
 PRO = "
-FUNCTION TASK(SIGNAL)
-	USE FREQUENCY, ONLY: SEARCH
-	IMPLICIT NONE
-	INTEGER,PARAMETER :: RK=SELECTED_REAL_KIND(15,307)
-	INTEGER,PARAMETER :: NUM = 2048
-        REAL(RK),PARAMETER :: PI=3.141592653589793238460_RK
-        REAL(RK),PARAMETER :: TWO_PI=2.0_RK*PI
-	REAL(RK) :: TASK
-	COMPLEX(RK), DIMENSION(2048) :: SIGNAL
-	TASK = SEARCH(2,SIGNAL)
-	RETURN
-END FUNCTION TASK
+FUNCTION EXAMPLE(SIG)
+    USE SIGNAL
+    IMPLICIT NONE
+    REAL(RK) :: EXAMPLE
+    COMPLEX(RK), DIMENSION(NUM) :: SIG
+    COMPLEX(RK), DIMENSION(NUM) :: WIN
+    COMPLEX(RK) :: AVE
+    CALL WINDOW(2,WIN)
+    AVE = SUM(WIN)
+    EXAMPLE = FREQUENCY(AVE,WIN,SIG)
+END FUNCTION EXAMPLE
 " ;
-Export["task.f90",PRO,"String"] ;
+Export["example.f90",PRO,"String"] ;
 (* Create library *)
-Run["gfortran -c -O3 -ffast-math -march=native frequency.f90 task.f90"] ;
 CreateLibrary[
-	{"wrapper.cc","frequency.o","task.o"},
-	"task",
+	{"wrapper.cc","signal.f90","example.f90"},
+	"example",
 	Rule["TargetDirectory",NotebookDirectory[]],
 	Rule["CleanIntermediate",True],
 	Rule["CompileOptions","-O3 -ffast-math -march=native"],
@@ -118,18 +119,20 @@ CreateLibrary[
 ] ;
 (* Load libray *)
 ClearAll[LIB] ;
-LIB = LibraryFunctionLoad[StringJoin[NotebookDirectory[],"task"],"task",List[List[Complex,1]],Real] ;
+LIB = LibraryFunctionLoad[StringJoin[NotebookDirectory[],"example"],"example",List[List[Complex,1]],Real] ;
 (* Test library *)
 RES = LIB[SIG]
 FRE - RES
 (* Unload library *)
 LibraryFunctionUnload[LIB]
+Run["rm example.so example.f90 wrapper.cc"]
 (* 0.123457 *)
-(* 2.27596*10^-15 *)
+(* 2.02616*10^-15 *)
+(* 0 *)
 ```
 ```Mathematica
 (* Generate library (FMA computation) *)
-(* Parameters <NUM> = 2048 and <FLA> = 1 should be changed in frequency.f90 file *)
+(* Parameters <NUM> = 2048 and <FLA> = 1 should be changed in signal.f90 file *)
 (* Wrapper *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
@@ -148,8 +151,8 @@ extern \"C\" {
 EXTERN_C DLLEXPORT int fma(WolframLibraryData libData, mint Argc, MArgument *Args, MArgument Res){
 	MTensor A ;
 	A = MArgument_getMTensor(Args[0]) ;
-        fma_(MTensor_getRealDataMacro(A)) ;
-        MArgument_setMTensor(Res,A) ;
+    fma_(MTensor_getRealDataMacro(A)) ;
+    MArgument_setMTensor(Res,A) ;
 	return LIBRARY_NO_ERROR ;
 }
 " ;
@@ -158,12 +161,8 @@ Export["wrapper.cc",WRA,"String"] ;
 (* Program *)
 PRO = "
 SUBROUTINE FMA(DATA)
-	USE FREQUENCY, ONLY: SEARCH
+	USE SIGNAL
 	IMPLICIT NONE
-	INTEGER,PARAMETER :: RK=SELECTED_REAL_KIND(15,307)
-	INTEGER,PARAMETER :: NUM = 2048
-        REAL(RK),PARAMETER :: PI=3.141592653589793238460_RK
-        REAL(RK),PARAMETER :: TWO_PI=2.0_RK*PI
 	REAL(RK), DIMENSION(5), INTENT(INOUT) :: DATA
 	REAL(RK), DIMENSION(2) :: INITIAL
 	REAL(RK), DIMENSION(2*NUM) :: Q1, P1, Q2, P2
@@ -176,11 +175,16 @@ SUBROUTINE FMA(DATA)
 	INTEGER :: I
 	REAL(RK), DIMENSION(4) :: FRE
 	COMPLEX(RK), DIMENSION(NUM) :: SIGNAL
+    COMPLEX(RK), DIMENSION(NUM) :: WIN
+    COMPLEX(RK) :: TOT
 
 	Q1(1) = DATA(1)
 	P1(1) = 1.0E-10_RK
 	Q2(1) = DATA(2)
 	P2(1) = 1.0E-10_RK
+
+	CALL WINDOW(2,WIN)
+    TOT = SUM(WIN)
 	
 	DO I=1,4096-1,1
 		IF((Q1(I)*Q1(I)+Q2(I)*Q2(I)).GE.25.0_RK)THEN
@@ -207,26 +211,26 @@ SUBROUTINE FMA(DATA)
 	ENDIF
 	
 	SIGNAL = CMPLX(Q1(1:NUM:1),P1(1:NUM:1),RK)
-	FRE(1) = SEARCH(2,SIGNAL)
+	FRE(1) = FREQUENCY(TOT,WIN,SIGNAL)
 	SIGNAL = CMPLX(Q1(NUM+1:2*NUM:1),P1(NUM+1:2*NUM:1),RK)
-        FRE(2) = SEARCH(2,SIGNAL)
+    FRE(2) = FREQUENCY(TOT,WIN,SIGNAL)
 	SIGNAL = CMPLX(Q2(1:NUM:1),P2(1:NUM:1),RK)
-	FRE(3) = SEARCH(2,SIGNAL)
+	FRE(3) = FREQUENCY(TOT,WIN,SIGNAL)
 	SIGNAL = CMPLX(Q2(NUM+1:2*NUM:1),P2(NUM+1:2*NUM:1),RK)
-        FRE(4) = SEARCH(2,SIGNAL)
+    FRE(4) = FREQUENCY(TOT,WIN,SIGNAL)
 
 	DATA(1) = Q1(1)
 	DATA(2) = Q2(1)
 	DATA(3) = 0.5_RK*(FRE(1)+FRE(2))
 	DATA(4) = 0.5_RK*(FRE(3)+FRE(4))
 	DATA(5) = LOG10(SQRT((FRE(1)-FRE(2))**2 + (FRE(3)-FRE(4))**2)+1.E-16_RK)
+
 END SUBROUTINE FMA
 " ;
 Export["fma.f90",PRO,"String"] ;
 (* Create library *)
-Run["gfortran -c  -O3 -ffast-math -march=native frequency.f90 fma.f90 "] ; 
 CreateLibrary[
-	{"wrapper.cc","frequency.o","fma.o"},
+	{"wrapper.cc","signal.f90","fma.f90"},
 	"fma",
 	Rule["TargetDirectory",NotebookDirectory[]],
 	Rule["CleanIntermediate",True],
@@ -240,8 +244,7 @@ LIB = LibraryFunctionLoad[StringJoin[NotebookDirectory[],"fma"],"fma",List[List[
 ClearAll[FUN] ;
 FUN[VAR_] := LIB[VAR] /; Apply[And,Map[NumberQ,VAR]] ;
 (* Test *)
-FUN[{10.^-10,10.^-10,0.,0.,0.}]
-LibraryFunctionUnload[LIB]
+FUN[List[10.^-10,10.^-10,0.,0.,0.]]
 (* {1.*10^-10,1.*10^-10,0.38,0.41,-14.6449} *)
 ```
 ```Mathematica
@@ -270,9 +273,16 @@ N[Divide[Length[OUT],Length[INI]]]
 (* 501 *)
 (* 501 *)
 (* 251001 *)
-(* {60.2484,Null} *)
+(* {59.4741,Null} *)
 (* 102676 *)
 (* 0.409066 *)
+```
+```Mathematica
+(* Unload *)
+LibraryFunctionUnload[LIB]
+(* Clean *)
+Run["rm fma.so fma.f90 wrapper.cc"]
+(* 0 *)
 ```
 ```Mathematica
 (* Plot results *)
@@ -312,3 +322,195 @@ FMA = Grid[
 (* 2nd case FMA result *)
 ```
 ![](https://github.com/i-a-morozov/WIKI/blob/master/e08p2.png)
+```Mathematica
+(* Standalone FORTRAN program with OPENMP *)
+(* Parameters <NUM> = 2048 and <FLA> = 1 should be changed in signal.f90 file *)
+(* Set directory *)
+SetDirectory[NotebookDirectory[]] ;
+(* Set initial grid *)
+INI = Table[{1.0,X,0.0,Y,0.0},{X,-1.0,1.0,0.1/25},{Y,0.0,1.0,0.1/2/25}] ;
+INI = Flatten[INI,1] ;
+Length[INI]
+INI = Developer`ToPackedArray[INI] ;
+(* Export grid *)
+Export["DATA",Flatten[INI],"Binary",Rule["DataFormat","Real64"]] ;
+(* Main program *)
+PRO = "
+PROGRAM FMA_OMP
+
+    USE SIGNAL
+
+    IMPLICIT NONE
+	 
+    REAL(RK), PARAMETER :: F1 = TWO_PI*0.38_RK
+    REAL(RK), PARAMETER :: F2 = TWO_PI*0.41_RK
+    REAL(RK), PARAMETER :: COS1 = COS(F1)
+    REAL(RK), PARAMETER :: SIN1 = SIN(F1)
+    REAL(RK), PARAMETER :: COS2 = COS(F2)
+    REAL(RK), PARAMETER :: SIN2 = SIN(F2)
+
+    COMPLEX(RK), DIMENSION(NUM) :: WIN
+    COMPLEX(RK) :: AVE
+    
+    INTEGER,PARAMETER :: GRID = 251001
+    REAL(8),DIMENSION(5,GRID) :: INPUT
+    REAL(8),DIMENSION(6,GRID) :: OUTPUT
+    INTEGER :: I
+	
+    
+	OPEN(UNIT=10,FILE=\"DATA\",ACCESS=\"STREAM\",FORM=\"UNFORMATTED\")
+	READ(UNIT=10) INPUT
+	CLOSE(UNIT=10)
+
+    CALL WINDOW(2,WIN)
+	AVE = SUM(WIN)
+
+    !$OMP PARALLEL DO
+    DO I=1,GRID,1
+        CALL FMA(AVE,WIN,INPUT(:,I),OUTPUT(:,I))
+    END DO
+    !$OMP END PARALLEL DO
+
+    OPEN(UNIT=10,FILE=\"OUTPUT\",ACCESS=\"STREAM\",FORM=\"UNFORMATTED\")
+    WRITE(UNIT=10) OUTPUT
+    CLOSE(UNIT=10)
+
+    CONTAINS
+
+    PURE SUBROUTINE FMA(AVE,WIN,INP,OUT)
+        COMPLEX(RK),INTENT(IN)                :: AVE
+        COMPLEX(RK),DIMENSION(NUM),INTENT(IN) :: WIN
+        REAL(RK),DIMENSION(5),INTENT(IN)      :: INP
+        REAL(RK),DIMENSION(6),INTENT(INOUT)   :: OUT
+        REAL(RK),DIMENSION(5)                 :: STA
+        REAL(RK),DIMENSION(4)                 :: DAT
+        REAL(RK),DIMENSION(5,2*NUM)           :: ORB
+        COMPLEX(RK),DIMENSION(NUM)            :: SIG
+        INTEGER                               :: I
+        STA=INP
+        DO I=1,2*NUM,1
+            CALL MAP(STA)
+            ORB(:,I)=STA
+        END DO
+        OUT=0.0_rk
+        OUT(1)=SUM(ORB(1,:))
+        OUT(2:3)=INP(2:4:2)
+        IF(OUT(1)==REAL(2*NUM,RK))THEN
+           SIG=CMPLX(ORB(2,1:NUM:1),ORB(3,1:NUM:1))
+           DAT(1)=FREQUENCY(AVE,WIN,SIG)
+           SIG=CMPLX(ORB(2,NUM+1:2*NUM:1),ORB(3,NUM+1:2*NUM:1))
+           DAT(2)=FREQUENCY(AVE,WIN,SIG)
+           SIG=CMPLX(ORB(4,1:NUM:1),ORB(5,1:NUM:1))
+           DAT(3)=FREQUENCY(AVE,WIN,SIG)
+           SIG=CMPLX(ORB(4,NUM+1:2*NUM:1),ORB(5,NUM+1:2*NUM:1))
+           DAT(4)=FREQUENCY(AVE,WIN,SIG)
+           OUT(4)=0.5_RK*(DAT(1)+DAT(2))
+           OUT(5)=0.5_RK*(DAT(3)+DAT(4))
+           OUT(6)=LOG10(1.E-16_RK+SQRT((DAT(1)-DAT(2))**2+(DAT(3)-DAT(4))**2))
+        END IF
+    END SUBROUTINE FMA
+
+    PURE SUBROUTINE MAP(STATE)
+        REAL(RK),DIMENSION(5),INTENT(INOUT) :: STATE
+        IF (STATE(1).LT.0.5_RK) THEN
+            RETURN
+        END IF
+        IF (STATE(2)**2+STATE(4)**2.GT.25.0_RK) THEN
+            STATE(1) = 0.0_RK
+            RETURN
+        END IF
+        STATE = [ &
+            STATE(1),&
+            STATE(2)*COS1+(STATE(3)+STATE(2)*STATE(2)-STATE(4)*STATE(4))*SIN1, &
+            (STATE(3)+STATE(2)*STATE(2)-STATE(4)*STATE(4))*COS1-STATE(2)*SIN1, &
+            STATE(4)*COS2+(STATE(5)-2.0_RK*STATE(2)*STATE(4))*SIN2, &
+            (STATE(5)-2.0_RK*STATE(2)*STATE(4))*COS2 - STATE(4)*SIN2 &
+       ]
+    END SUBROUTINE MAP
+
+END PROGRAM FMA_OMP
+" ;
+(* Export *)
+Export["fma.f90",PRO,"String"] ;
+(* Compile *)
+Run["gfortran -o fma -O3 -ffast-math -march=native -fopenmp signal.f90 fma.f90"]
+(* Run *)
+AbsoluteTiming[Run["export OMP_NUM_THREADS=48 && ulimit -s unlimited && ./fma"]]
+(* Import data *)
+OUT = Import["OUTPUT","Binary",Rule["DataFormat",ConstantArray["Real64",6]]] ;
+Length[OUT]
+SUR = Part[OUT,All,List[1,2,3]] ;
+OUT = Cases[OUT,List[4096.,__]] ;
+OUT = Map[Rest,OUT] ;
+Length[OUT]
+N[Divide[Length[OUT],Length[INI]]]
+(* Clean *)
+Run["rm fma fma.f90 signal.mod"]
+(* 251001 *)
+(* 0 *)
+(* {47.6962,0} *)
+(* 251001 *)
+(* 102662 *)
+(* 0.40901 *)
+(* 0 *)
+```
+```Mathematica
+(* Plot results *)
+<< MaTeX` ;
+
+DAT = Part[OUT,All,List[1,2,-1]] ;  
+LEV = 0. ;                     
+INT = List[-8.,-3.] ;          
+HOR = List[-1.0,1.0] ;         
+VER = List[0.0,1.0] ;          
+BIN = S$BINARIZE$REGION[500,500,HOR,VER,DAT,Rule["Level",LEV]] ;
+S$COLOR$PLOT$COLOR = List["SunsetColors","Reversed"] ;
+COR = S$COLOR$PLOT[LEV,INT,HOR,VER,BIN,Rule[ImageSize,500],Rule[AspectRatio,1]] ;
+LEG = S$COLOR$LEGEND[LEV,INT,COR,15] ;
+
+DAT = Part[OUT,All,List[3,4,-1]] ;  
+LEV = 0. ;           
+INT = List[-8.,-3.] ;
+HOR = List[0.350,0.380] ;
+VER = List[0.385,0.410] ; 
+BIN = S$BINARIZE$REGION[500,500,HOR,VER,DAT,Rule["Level",LEV]] ;
+FRE = S$COLOR$PLOT[LEV,INT,HOR,VER,BIN,Rule[ImageSize,500],Rule[AspectRatio,1]] ;
+
+FMA = Grid[
+	List[
+		List[
+			Labeled[LEG,MaTeX["\\log \\sqrt{(\\nu_{x,1}-\\nu_{x,2})^2 + (\\nu_{y,1}-\\nu_{y,2})^2}",Rule[Magnification,1.5]],Left,Rule[RotateLabel,True],Rule[Spacings,0]],
+			Labeled[COR,List[MaTeX["x",Rule[Magnification,1.5]],MaTeX["y",Rule[Magnification,1.5]]],List[Bottom,Left],Rule[RotateLabel,True],Rule[Spacings,0]],
+			Labeled[FRE,List[MaTeX["\\nu_x",Rule[Magnification,1.5]],MaTeX["\\nu_y",Rule[Magnification,1.5]]],List[Bottom,Left],Rule[RotateLabel,True],Rule[Spacings,0]]
+		]		
+	],
+	Alignment -> Center,
+	Spacings  -> 0
+] 
+```
+![](https://github.com/i-a-morozov/WIKI/blob/master/e08p3.png)
+```Mathematica
+(* Survival plot *)
+DAT = Part[SUR,All,List[2,3,1]] ;
+DAT = DeleteCases[DAT,List[__,0.0]] ;
+DAT = MapAt[Log10,DAT,List[All,-1]] ;
+LEV = 0. ;                     
+INT = Log10[List[1.,4096.]] ;
+HOR = List[-1.0,1.0] ;         
+VER = List[0.0,1.0] ;          
+BIN = S$BINARIZE$REGION[500,500,HOR,VER,DAT,Rule["Level",LEV]] ;
+S$COLOR$PLOT$COLOR = "SunsetColors" ;
+COR = S$COLOR$PLOT[LEV,INT,HOR,VER,BIN,Rule[ImageSize,500],Rule[AspectRatio,1]] ;
+LEG = S$COLOR$LEGEND[LEV,INT,COR,15] ;
+Grid[
+	List[
+		List[
+			Labeled[LEG,MaTeX["\\log10 N",Rule[Magnification,1.5]],Left,Rule[RotateLabel,True],Rule[Spacings,0]],
+			Labeled[COR,List[MaTeX["x",Rule[Magnification,1.5]],MaTeX["y",Rule[Magnification,1.5]]],List[Bottom,Left],Rule[RotateLabel,True],Rule[Spacings,0]]
+		]		
+	],
+	Alignment -> Center,
+	Spacings  -> 0
+]
+```
+![](https://github.com/i-a-morozov/WIKI/blob/master/e08p3.png)
