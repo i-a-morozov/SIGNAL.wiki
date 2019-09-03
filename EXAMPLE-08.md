@@ -513,4 +513,4 @@ Grid[
 	Spacings  -> 0
 ]
 ```
-![](https://github.com/i-a-morozov/WIKI/blob/master/e08p3.png)
+![](https://github.com/i-a-morozov/WIKI/blob/master/e08p4.png)
