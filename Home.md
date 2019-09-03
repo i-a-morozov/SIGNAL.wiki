@@ -26,7 +26,7 @@ Compiled functions are used throughout examples with **CompilationTarget -> "C"*
 
 [EXAMPLE-07](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-07): The Smaller and the Generalized Alignment Indices (SALI & GALI)
 
-[EXAMPLE-08](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-08): frequency.f90
+[EXAMPLE-08](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-08): signal.f90
 
 [EXAMPLE-09](https://github.com/i-a-morozov/SIGNAL/wiki/EXAMPLE-09): Frequency correction
 
