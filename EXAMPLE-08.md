@@ -66,7 +66,7 @@ Run["rm example example.f90 signal.mod"]
 ```
 ```Mathematica
 (* Generate library (frequency computation) *)
-(* Parameters <NUM> = 2048 and <FLA> = 0 should be changed in frequency.f90 file *)
+(* Parameters <NUM> = 2048 and <FLA> = 0 should be changed in signal.f90 file *)
 (* Wrapper *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
