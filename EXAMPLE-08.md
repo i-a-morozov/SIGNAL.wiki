@@ -16,7 +16,7 @@ Get["CCompilerDriver`"]
 ```
 ```Mathematica
 (* Re-initialization *)
-S$SET$VARIABLES[1,False,2,2048,8,12,1024,Automatic] ;
+S$SET$VARIABLES[1,False,2,1024,8,12,1024,Automatic] ;
 ```
 ```Mathematica
 (* Define test signal and estimate frequency *)
@@ -25,11 +25,11 @@ SIG = 0.1 + Sin[2 Pi FRE Range[S$WINDOW$LENGTH]] ;
 REF = First[S$FREQUENCY[SIG]]
 FRE - REF
 (* 0.123457 *)
-(* 3.46945*10^-16 *)
+(* 2.42861*10^-15 *)
 ```
 ```Mathematica
 (* Generate and run external program *)
-(* Parameters <NUM> = 2048 and <FLA> = 0 should be changed in signal.f90 file *)
+(* Parameters <NUM> = 1024 and <FLA> = 0 should be changed in signal.f90 file *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
 (* Program *)
@@ -61,12 +61,12 @@ FRE-RES
 (* Clean *)
 Run["rm example example.f90 signal.mod"]
 (* 0.123457 *)
-(* 1.92901*10^-15 *)
+(* 1.7264*10^-14 *)
 (* 0 *)
 ```
 ```Mathematica
 (* Generate library (frequency computation) *)
-(* Parameters <NUM> = 2048 and <FLA> = 0 should be changed in signal.f90 file *)
+(* Parameters <NUM> = 1024 and <FLA> = 0 should be changed in signal.f90 file *)
 (* Wrapper *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
@@ -127,12 +127,12 @@ FRE - RES
 LibraryFunctionUnload[LIB]
 Run["rm example.so example.f90 wrapper.cc"]
 (* 0.123457 *)
-(* 1.92901*10^-15 *)
+(* 1.7264*10^-14 *)
 (* 0 *)
 ```
 ```Mathematica
 (* Generate library (FMA computation) *)
-(* Parameters <NUM> = 2048 and <FLA> = 1 should be changed in signal.f90 file *)
+(* Parameters <NUM> = 1024 and <FLA> = 1 should be changed in signal.f90 file *)
 (* Wrapper *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
@@ -175,8 +175,8 @@ SUBROUTINE FMA(DATA)
 	INTEGER :: I
 	REAL(RK), DIMENSION(4) :: FRE
 	REAL(RK), DIMENSION(2*NUM) :: SIGNAL
-    REAL(RK), DIMENSION(NUM) :: WIN
-    REAL(RK) :: TOT
+        REAL(RK), DIMENSION(NUM) :: WIN
+        REAL(RK) :: TOT
 
 	Q1(1) = DATA(1)
 	P1(1) = 1.0E-10_RK
@@ -184,9 +184,9 @@ SUBROUTINE FMA(DATA)
 	P2(1) = 1.0E-10_RK
 
 	CALL WINDOW_(2,WIN)
-    TOT = SUM(WIN)
+        TOT = SUM(WIN)
 	
-	DO I=1,4096-1,1
+	DO I=1,2*NUM-1,1
 		IF((Q1(I)*Q1(I)+Q2(I)*Q2(I)).GE.25.0_RK)THEN
 			DATA(1) = Q1(1)
 			DATA(2) = Q2(1)
@@ -201,7 +201,7 @@ SUBROUTINE FMA(DATA)
 		P2(I+1) = (P2(I)-2.0_RK*Q1(I)*Q2(I))*COS2 - Q2(I)*SIN2
 	END DO
 
-	IF((Q1(4096)*Q1(4096)+Q2(4096)*Q2(4096)).GE.25.0_RK)THEN
+	IF((Q1(2*NUM)*Q1(2*NUM)+Q2(2*NUM)*Q2(2*NUM)).GE.25.0_RK)THEN
 		DATA(1) = Q1(1)
 		DATA(2) = Q2(1)
 		DATA(3) = 0.0_RK
@@ -216,7 +216,7 @@ SUBROUTINE FMA(DATA)
 
 	SIGNAL(1:2*NUM:2) = Q1(NUM+1:2*NUM:1)
 	SIGNAL(2:2*NUM:2) = P1(NUM+1:2*NUM:1)
-    FRE(2) = FREQUENCY_(TOT,WIN,SIGNAL)
+        FRE(2) = FREQUENCY_(TOT,WIN,SIGNAL)
 
 	SIGNAL(1:2*NUM:2) = Q2(1:NUM:1)
 	SIGNAL(2:2*NUM:2) = P2(1:NUM:1)
@@ -224,7 +224,7 @@ SUBROUTINE FMA(DATA)
 
 	SIGNAL(1:2*NUM:2) = Q2(NUM+1:2*NUM:1)
 	SIGNAL(2:2*NUM:2) = P2(NUM+1:2*NUM:1)
-    FRE(4) = FREQUENCY_(TOT,WIN,SIGNAL)
+        FRE(4) = FREQUENCY_(TOT,WIN,SIGNAL)
 
 	DATA(1) = Q1(1)
 	DATA(2) = Q2(1)
@@ -252,7 +252,7 @@ ClearAll[FUN] ;
 FUN[VAR_] := LIB[VAR] /; Apply[And,Map[NumberQ,VAR]] ;
 (* Test *)
 FUN[List[10.^-10,10.^-10,0.,0.,0.]]
-(* {1.*10^-10,1.*10^-10,0.38,0.41,-15.3634} *)
+(* {1.*10^-10,1.*10^-10,0.38,0.41,-14.879} *)
 ```
 ```Mathematica
 (* Perfom FMA (compare with 2nd case in FMA example, run time was about 300s) *)
@@ -268,7 +268,7 @@ INI = Flatten[INI,1] ;
 Length[INI]
 INI = Developer`ToPackedArray[INI] ;
 (* Re-initialization *)
-S$SET$VARIABLES[1,True,2,2048,8,12,1024,Automatic] ;
+S$SET$VARIABLES[1,True,2,1024,8,12,1024,Automatic] ;
 (* Run *)
 ClearSystemCache[] ;
 Set[$HistoryLength,0] ;
@@ -280,9 +280,9 @@ N[Divide[Length[OUT],Length[INI]]]
 (* 501 *)
 (* 501 *)
 (* 251001 *)
-(* {53.2887,Null} *)
-(* 102676 *)
-(* 0.409066 *)
+(* {23.5687,Null} *)
+(* 103691 *)
+(* 0.41311 *)
 ```
 ```Mathematica
 (* Unload *)
@@ -326,12 +326,12 @@ FMA = Grid[
 ```
 ![](https://github.com/i-a-morozov/WIKI/blob/master/e08p1.png)
 ```Mathematica
-(* 2nd case FMA result *)
+(* 2nd case FMA result (generated using 2048 samples for frequency computation) *)
 ```
 ![](https://github.com/i-a-morozov/WIKI/blob/master/e08p2.png)
 ```Mathematica
 (* Standalone FORTRAN program with OPENMP *)
-(* Parameters <NUM> = 2048 and <FLA> = 1 should be changed in signal.f90 file *)
+(* Parameters <NUM> = 1024 and <FLA> = 1 should be changed in signal.f90 file *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
 (* Set initial grid *)
@@ -361,16 +361,16 @@ PROGRAM FMA_OMP
     
     INTEGER,PARAMETER :: GRID = 251001
     REAL(8),DIMENSION(5,GRID) :: INPUT
-    REAL(8),DIMENSION(6,GRID) :: OUTPUT
+    REAL(8),DIMENSION(5,GRID) :: OUTPUT
     INTEGER :: I
 	
     
-	OPEN(UNIT=10,FILE=\"DATA\",ACCESS=\"STREAM\",FORM=\"UNFORMATTED\")
-	READ(UNIT=10) INPUT
-	CLOSE(UNIT=10)
+    OPEN(UNIT=10,FILE=\"DATA\",ACCESS=\"STREAM\",FORM=\"UNFORMATTED\")
+    READ(UNIT=10) INPUT
+    CLOSE(UNIT=10)
 
     CALL WINDOW_(2,WIN)
-	AVE = SUM(WIN)
+    AVE = SUM(WIN)
 
     !$OMP PARALLEL DO
     DO I=1,GRID,1
@@ -383,43 +383,6 @@ PROGRAM FMA_OMP
     CLOSE(UNIT=10)
 
     CONTAINS
-
-    PURE SUBROUTINE FMA(AVE,WIN,INP,OUT)
-        REAL(RK),INTENT(IN)                   :: AVE
-        REAL(RK),DIMENSION(NUM),INTENT(IN)    :: WIN
-        REAL(RK),DIMENSION(5),INTENT(IN)      :: INP
-        REAL(RK),DIMENSION(6),INTENT(INOUT)   :: OUT
-        REAL(RK),DIMENSION(5)                 :: STA
-        REAL(RK),DIMENSION(4)                 :: DAT
-        REAL(RK),DIMENSION(5,2*NUM)           :: ORB
-        REAL(RK),DIMENSION(2*NUM)             :: SIG
-        INTEGER                               :: I
-        STA=INP
-        DO I=1,2*NUM,1
-            CALL MAP(STA)
-            ORB(:,I)=STA
-        END DO
-        OUT=0.0_rk
-        OUT(1)=SUM(ORB(1,:))
-        OUT(2:3)=INP(2:4:2)
-        IF(OUT(1)==REAL(2*NUM,RK))THEN
-           SIG(1:2*NUM:2)=ORB(2,1:NUM:1)
-           SIG(2:2*NUM:2)=ORB(3,1:NUM:1)
-           DAT(1)=FREQUENCY_(AVE,WIN,SIG)
-           SIG(1:2*NUM:2)=ORB(2,NUM+1:2*NUM:1)
-           SIG(2:2*NUM:2)=ORB(3,NUM+1:2*NUM:1)
-           DAT(2)=FREQUENCY_(AVE,WIN,SIG)
-           SIG(1:2*NUM:2)=ORB(4,1:NUM:1)
-           SIG(2:2*NUM:2)=ORB(5,1:NUM:1)
-           DAT(3)=FREQUENCY_(AVE,WIN,SIG)
-           SIG(1:2*NUM:2)=ORB(4,NUM+1:2*NUM:1)
-           SIG(2:2*NUM:2)=ORB(5,NUM+1:2*NUM:1)
-           DAT(4)=FREQUENCY_(AVE,WIN,SIG)
-           OUT(4)=0.5_RK*(DAT(1)+DAT(2))
-           OUT(5)=0.5_RK*(DAT(3)+DAT(4))
-           OUT(6)=LOG10(1.E-16_RK+SQRT((DAT(1)-DAT(2))**2+(DAT(3)-DAT(4))**2))
-        END IF
-    END SUBROUTINE FMA
 
     PURE SUBROUTINE MAP(STATE)
         REAL(RK),DIMENSION(5),INTENT(INOUT) :: STATE
@@ -439,6 +402,42 @@ PROGRAM FMA_OMP
        ]
     END SUBROUTINE MAP
 
+    PURE SUBROUTINE FMA(AVE,WIN,INP,OUT)
+        REAL(RK),INTENT(IN)                   :: AVE
+        REAL(RK),DIMENSION(NUM),INTENT(IN)    :: WIN
+        REAL(RK),DIMENSION(5),INTENT(IN)      :: INP
+        REAL(RK),DIMENSION(5),INTENT(INOUT)   :: OUT
+        REAL(RK),DIMENSION(5)                 :: STA
+        REAL(RK),DIMENSION(4)                 :: DAT
+        REAL(RK),DIMENSION(5,2*NUM)           :: ORB
+        REAL(RK),DIMENSION(2*NUM)             :: SIG
+        INTEGER                               :: I
+        STA=INP
+        DO I=1,2*NUM,1
+            CALL MAP(STA)
+            ORB(:,I)=STA
+        END DO
+	OUT=0.0_RK
+        OUT(1:2:1)=INP(2:4:2)
+        IF(ORB(1,2*NUM)==1.0_RK)THEN
+           SIG(1:2*NUM:2)=ORB(2,1:NUM:1)
+           SIG(2:2*NUM:2)=ORB(3,1:NUM:1)
+           DAT(1)=FREQUENCY_(AVE,WIN,SIG)
+           SIG(1:2*NUM:2)=ORB(2,NUM+1:2*NUM:1)
+           SIG(2:2*NUM:2)=ORB(3,NUM+1:2*NUM:1)
+           DAT(2)=FREQUENCY_(AVE,WIN,SIG)
+           SIG(1:2*NUM:2)=ORB(4,1:NUM:1)
+           SIG(2:2*NUM:2)=ORB(5,1:NUM:1)
+           DAT(3)=FREQUENCY_(AVE,WIN,SIG)
+           SIG(1:2*NUM:2)=ORB(4,NUM+1:2*NUM:1)
+           SIG(2:2*NUM:2)=ORB(5,NUM+1:2*NUM:1)
+           DAT(4)=FREQUENCY_(AVE,WIN,SIG)
+           OUT(3)=0.5_RK*(DAT(1)+DAT(2))
+           OUT(4)=0.5_RK*(DAT(3)+DAT(4))
+           OUT(5)=LOG10(1.E-16_RK+SQRT((DAT(1)-DAT(2))**2+(DAT(3)-DAT(4))**2))
+        END IF
+    END SUBROUTINE FMA
+
 END PROGRAM FMA_OMP
 " ;
 (* Export *)
@@ -448,21 +447,19 @@ Run["gfortran -o fma -O3 -ffast-math -march=native -fopenmp signal.f90 fma.f90"]
 (* Run *)
 AbsoluteTiming[Run["export OMP_NUM_THREADS=48 && ulimit -s unlimited && ./fma"]]
 (* Import data *)
-OUT = Import["OUTPUT","Binary",Rule["DataFormat",ConstantArray["Real64",6]]] ;
+OUT = Import["OUTPUT","Binary",Rule["DataFormat",ConstantArray["Real64",5]]] ;
 Length[OUT]
-SUR = Part[OUT,All,List[1,2,3]] ;
-OUT = Cases[OUT,List[4096.,__]] ;
-OUT = Map[Rest,OUT] ;
+OUT = DeleteCases[OUT,List[_,_,0.,0.,0.]] ;
 Length[OUT]
 N[Divide[Length[OUT],Length[INI]]]
 (* Clean *)
 Run["rm fma fma.f90 signal.mod DATA OUTPUT"]
 (* 251001 *)
 (* 0 *)
-(* {50.2846,0} *)
+(* {19.702,0} *)
 (* 251001 *)
-(* 102662 *)
-(* 0.40901 *)
+(* 103693 *)
+(* 0.413118 *)
 (* 0 *)
 ```
 ```Mathematica
@@ -501,37 +498,12 @@ FMA = Grid[
 ```
 ![](https://github.com/i-a-morozov/WIKI/blob/master/e08p3.png)
 ```Mathematica
-(* Survival plot *)
-DAT = Part[SUR,All,List[2,3,1]] ;
-DAT = DeleteCases[DAT,List[__,0.0]] ;
-DAT = MapAt[Log10,DAT,List[All,-1]] ;
-LEV = 0. ;                     
-INT = Log10[List[1.,4096.]] ;
-HOR = List[-1.0,1.0] ;         
-VER = List[0.0,1.0] ;          
-BIN = S$BINARIZE$REGION[500,500,HOR,VER,DAT,Rule["Level",LEV]] ;
-S$COLOR$PLOT$COLOR = "SunsetColors" ;
-COR = S$COLOR$PLOT[LEV,INT,HOR,VER,BIN,Rule[ImageSize,500],Rule[AspectRatio,1]] ;
-LEG = S$COLOR$LEGEND[LEV,INT,COR,15] ;
-Grid[
-	List[
-		List[
-			Labeled[LEG,MaTeX["\\log10 N",Rule[Magnification,1.5]],Left,Rule[RotateLabel,True],Rule[Spacings,0]],
-			Labeled[COR,List[MaTeX["x",Rule[Magnification,1.5]],MaTeX["y",Rule[Magnification,1.5]]],List[Bottom,Left],Rule[RotateLabel,True],Rule[Spacings,0]]
-		]		
-	],
-	Alignment -> Center,
-	Spacings  -> 0
-]
-```
-![](https://github.com/i-a-morozov/WIKI/blob/master/e08p4.png)
-```Mathematica
-(* Standalone FORTRAN program with OPENACC *)
-(* Parameters <NUM> = 256 and <FLA> = 1 should be changed in acc_signal.f90 file *)
+(* Standalone FORTRAN program with OPENACC (TESTED ON GTX 1070, USES 6GB OF MEMORY) *)
+(* Parameters <NUM> = 1024 and <FLA> = 1 should be changed in acc_signal.f90 file *)
 (* Set directory *)
 SetDirectory[NotebookDirectory[]] ;
 (* Set initial grid *)
-INI = Table[{1.0,X,0.0,Y,0.0},{X,-1.0,1.0,0.1},{Y,0.0,1.0,0.1/2}] ;
+INI = Table[{1.0,X,0.0,Y,0.0},{X,-1.0,1.0,0.1/25},{Y,0.0,1.0,0.1/2/25}] ;
 INI = Flatten[INI,1] ;
 Length[INI]
 INI = Developer`ToPackedArray[INI] ;
@@ -555,26 +527,24 @@ PROGRAM FMA_ACC
     REAL(RK), DIMENSION(NUM) :: WIN
     REAL(RK) :: AVE
     
-    INTEGER,PARAMETER :: GRID = 441
+    INTEGER,PARAMETER :: GRID = 251001
     REAL(8),DIMENSION(5,GRID) :: INPUT
-    REAL(8),DIMENSION(6,GRID) :: OUTPUT
+    REAL(8),DIMENSION(5,GRID) :: OUTPUT
     INTEGER :: I
 	
     
-	OPEN(UNIT=10,FILE=\"DATA\",ACCESS=\"STREAM\",FORM=\"UNFORMATTED\")
-	READ(UNIT=10) INPUT
-	CLOSE(UNIT=10)
+    OPEN(UNIT=10,FILE=\"DATA\",ACCESS=\"STREAM\",FORM=\"UNFORMATTED\")
+    READ(UNIT=10) INPUT
+    CLOSE(UNIT=10)
 
     CALL WINDOW_(2,WIN)
-	AVE = SUM(WIN)
+    AVE = SUM(WIN)
 
-    !$ACC DATA COPYIN(AVE,WIN(:),INPUT(:,:)) COPYOUT(OUTPUT(:,:))
-    !$ACC PARALLEL LOOP
+    !$ACC PARALLEL LOOP COPYIN(AVE,WIN(NUM),INPUT(5,GRID)) COPYOUT(OUTPUT(5,GRID))
     DO I=1,GRID,1
         CALL FMA(AVE,WIN,INPUT(:,I),OUTPUT(:,I))
     END DO
     !$ACC END PARALLEL LOOP
-    !$ACC END DATA
 
     OPEN(UNIT=10,FILE=\"OUTPUT\",ACCESS=\"STREAM\",FORM=\"UNFORMATTED\")
     WRITE(UNIT=10) OUTPUT
@@ -583,7 +553,7 @@ PROGRAM FMA_ACC
     CONTAINS
 
     PURE SUBROUTINE MAP(STATE)
-		!$ACC ROUTINE SEQ
+	!$ACC ROUTINE SEQ
         REAL(RK),DIMENSION(5),INTENT(INOUT) :: STATE
         IF (STATE(1).LT.0.5_RK) THEN
             RETURN
@@ -602,11 +572,11 @@ PROGRAM FMA_ACC
     END SUBROUTINE MAP
 
     PURE SUBROUTINE FMA(AVE,WIN,INP,OUT)
-		!$ACC ROUTINE SEQ
+	!$ACC ROUTINE SEQ
         REAL(RK),INTENT(IN)                   :: AVE
         REAL(RK),DIMENSION(NUM),INTENT(IN)    :: WIN
         REAL(RK),DIMENSION(5),INTENT(IN)      :: INP
-        REAL(RK),DIMENSION(6),INTENT(INOUT)   :: OUT
+        REAL(RK),DIMENSION(5),INTENT(INOUT)   :: OUT
         REAL(RK),DIMENSION(5)                 :: STA
         REAL(RK),DIMENSION(4)                 :: DAT
         REAL(RK),DIMENSION(5,2*NUM)           :: ORB
@@ -617,10 +587,9 @@ PROGRAM FMA_ACC
             CALL MAP(STA)
             ORB(:,I)=STA
         END DO
-        OUT=0.0_rk
-        OUT(1)=SUM(ORB(1,:))
-        OUT(2:3)=INP(2:4:2)
-        IF(OUT(1)==REAL(2*NUM,RK))THEN
+	OUT=0.0_RK
+        OUT(1:2:1)=INP(2:4:2)
+        IF(ORB(1,2*NUM)==1.0_RK)THEN
            SIG(1:2*NUM:2)=ORB(2,1:NUM:1)
            SIG(2:2*NUM:2)=ORB(3,1:NUM:1)
            DAT(1)=FREQUENCY_(AVE,WIN,SIG)
@@ -633,9 +602,9 @@ PROGRAM FMA_ACC
            SIG(1:2*NUM:2)=ORB(4,NUM+1:2*NUM:1)
            SIG(2:2*NUM:2)=ORB(5,NUM+1:2*NUM:1)
            DAT(4)=FREQUENCY_(AVE,WIN,SIG)
-           OUT(4)=0.5_RK*(DAT(1)+DAT(2))
-           OUT(5)=0.5_RK*(DAT(3)+DAT(4))
-           OUT(6)=LOG10(1.E-16_RK+SQRT((DAT(1)-DAT(2))**2+(DAT(3)-DAT(4))**2))
+           OUT(3)=0.5_RK*(DAT(1)+DAT(2))
+           OUT(4)=0.5_RK*(DAT(3)+DAT(4))
+           OUT(5)=LOG10(1.E-16_RK+SQRT((DAT(1)-DAT(2))**2+(DAT(3)-DAT(4))**2))
         END IF
     END SUBROUTINE FMA
 
@@ -644,17 +613,57 @@ END PROGRAM FMA_ACC
 (* Export *)
 Export["fma.f90",PRO,"String"] ;
 (* Compile *)
-Run["pgfortran -o fma -fast -ta=nvidia acc_signal.f90 fma.f90"]
+Run["pgfortran -o fma -fast -O3 -ta=nvidia acc_signal.f90 fma.f90"]
 (* Run *)
-AbsoluteTiming[Run["./fma"]]
+AbsoluteTiming[Run["export PGI_ACC_CUDA_HEAPSIZE=1000000000 && ulimit -s unlimited && ./fma"]]
 (* Import data *)
-OUT = Import["OUTPUT","Binary",Rule["DataFormat",ConstantArray["Real64",6]]] ;
+OUT = Import["OUTPUT","Binary",Rule["DataFormat",ConstantArray["Real64",5]]] ;
 Length[OUT]
+OUT = DeleteCases[OUT,List[_,_,0.,0.,0.]] ;
+Length[OUT]
+N[Divide[Length[OUT],Length[INI]]]
 (* Clean *)
-Run["rm fma fma.f90 signal.mod DATA OUTPUT"]
-(* 441 *)
+Run["rm fma fma.f90 fma.o acc_signal.o signal.mod DATA OUTPUT"]
+(* 251001 *)
 (* 0 *)
-(* {0.341054,0} *)
-(* 441 *)
+(* {37.382,0} *)
+(* 251001 *)
+(* 103683 *)
+(* 0.413078 *)
 (* 0 *)
 ```
+```Mathematica
+(* Plot results *)
+<< MaTeX` ;
+
+DAT = Part[OUT,All,List[1,2,-1]] ;  
+LEV = 0. ;                     
+INT = List[-8.,-3.] ;          
+HOR = List[-1.0,1.0] ;         
+VER = List[0.0,1.0] ;          
+BIN = S$BINARIZE$REGION[500,500,HOR,VER,DAT,Rule["Level",LEV]] ;
+S$COLOR$PLOT$COLOR = List["SunsetColors","Reversed"] ;
+COR = S$COLOR$PLOT[LEV,INT,HOR,VER,BIN,Rule[ImageSize,500],Rule[AspectRatio,1]] ;
+LEG = S$COLOR$LEGEND[LEV,INT,COR,15] ;
+
+DAT = Part[OUT,All,List[3,4,-1]] ;  
+LEV = 0. ;           
+INT = List[-8.,-3.] ;
+HOR = List[0.350,0.380] ;
+VER = List[0.385,0.410] ; 
+BIN = S$BINARIZE$REGION[500,500,HOR,VER,DAT,Rule["Level",LEV]] ;
+FRE = S$COLOR$PLOT[LEV,INT,HOR,VER,BIN,Rule[ImageSize,500],Rule[AspectRatio,1]] ;
+
+FMA = Grid[
+	List[
+		List[
+			Labeled[LEG,MaTeX["\\log \\sqrt{(\\nu_{x,1}-\\nu_{x,2})^2 + (\\nu_{y,1}-\\nu_{y,2})^2}",Rule[Magnification,1.5]],Left,Rule[RotateLabel,True],Rule[Spacings,0]],
+			Labeled[COR,List[MaTeX["x",Rule[Magnification,1.5]],MaTeX["y",Rule[Magnification,1.5]]],List[Bottom,Left],Rule[RotateLabel,True],Rule[Spacings,0]],
+			Labeled[FRE,List[MaTeX["\\nu_x",Rule[Magnification,1.5]],MaTeX["\\nu_y",Rule[Magnification,1.5]]],List[Bottom,Left],Rule[RotateLabel,True],Rule[Spacings,0]]
+		]		
+	],
+	Alignment -> Center,
+	Spacings  -> 0
+] 
+```
+![](https://github.com/i-a-morozov/WIKI/blob/master/e08p4.png)
