@@ -207,7 +207,7 @@ TableForm[Cases[HAR,List[a__,List[b_,c_]] :>  List[a,b x + c y]]]
 ```
 ```Mathematica
 (* Harmonics for given basis can be generated with S$HARMONICS[] function *) 
-S$HARMONICS[                (* -- generate harmonics *)
+S$HARMONICS[                 (* -- generate harmonics *)
 	2,                   (* -- max order *)
 	List[FR1,FR2]        (* -- basis *)
 ]
@@ -215,7 +215,7 @@ S$HARMONICS[                (* -- generate harmonics *)
 ```
 ```Mathematica
 (* Interface to sddsnaff is avalible with S$SDDSNAFF[] function *) 
-SR4 = S$SDDSNAFF[          (* -- sddsnaff *)
+SR4 = S$SDDSNAFF[           (* -- sddsnaff *)
 	2,                  (* -- # of frequencies to look for *)
 	SIG2                (* -- input signal *)
 ]
