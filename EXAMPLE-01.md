@@ -103,7 +103,6 @@ S$PROCESS = Function[Subtract[Slot[1],S$WEIGHTED$MEAN[Slot[1]]]] ;
 (* {436,871,744,309} *)
 ```
 ![](https://github.com/i-a-morozov/WIKI/blob/master/s_e01_p02.png)
-![](https://github.com/i-a-morozov/WIKI/blob/master/s_e01_p03.png)
 ```Mathematica
 (* The main function for frequency identification is S$FREQUENCY[] *)
 (* It uses procedure similar to Laskar's NAFF to estimate frequencies (see code for detailed implementation) *)
@@ -259,7 +258,7 @@ ListPlot[
 (* {871} *)
 (* {871,1741,2610,3480} *)
 ```
-
+![](https://github.com/i-a-morozov/WIKI/blob/master/s_e01_p03.png)
 ```Mathematica
 (* Periodogram[] function can be used for spectra computation *)
 Periodogram[
@@ -275,7 +274,7 @@ Periodogram[
 	Axes -> False
 ]
 ```
-![](https://github.com/i-a-morozov/WIKI/blob/master/s_e01_p05.png)
+![](https://github.com/i-a-morozov/WIKI/blob/master/s_e01_p04.png)
 ```Mathematica
 (* Estimate the main frequency using the 1st form (note improved accuracy in comparison with [0,1/2] range for both signals) *)
 NumberForm[FRE,15]
