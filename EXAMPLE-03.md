@@ -52,7 +52,8 @@ TRJ3 = NestList[MAP,List[0.7,0.,0.1,0.0],S$WINDOW$LENGTH-1] ;           (* -- gr
 Grid[
 	List[
 		List[
-			ListPlot[				List[Part[TRJ1,All,List[1,2]],Part[TRJ2,All,List[1,2]],Part[TRJ3,All,List[1,2]]],
+			ListPlot[
+                               List[Part[TRJ1,All,List[1,2]],Part[TRJ2,All,List[1,2]],Part[TRJ3,All,List[1,2]]],
 				AspectRatio->1,
 				PlotTheme->"Detailed",
 				ImageSize->400,
@@ -60,7 +61,7 @@ Grid[
 				PlotRange->All
 			],
 			ListPlot[
-				List[Part[TRJ1,All,List[3,4]],Part[TRJ2,All,List[3,4]],Part[TRJ3,All,List[3,4]]],
+                                List[Part[TRJ1,All,List[3,4]],Part[TRJ2,All,List[3,4]],Part[TRJ3,All,List[3,4]]],
 				AspectRatio->1,
 				PlotTheme->"Detailed",
 				ImageSize->400,
@@ -176,7 +177,7 @@ Max[Abs[Subtract[Chop[Last[SR3][Range[S$WINDOW$LENGTH]]],SIG2]]]
 ```
 ```Mathematica
 (* Identification of harmonics can be done with S$IDENTIFY[] function *)
-HAR = S$IDENTIFY[         (* -- identify harmonics *)
+HAR = S$IDENTIFY[             (* -- identify harmonics *)
 	20,                   (* -- max order (integer) *)
 	List[FR1,FR2],        (* -- basis (list of fundamental frequencies) *)
 	SR1["Frequencies"]    (* -- list of frequencies to identify *)
@@ -206,7 +207,7 @@ TableForm[Cases[HAR,List[a__,List[b_,c_]] :>  List[a,b x + c y]]]
 ```
 ```Mathematica
 (* Harmonics for given basis can be generated with S$HARMONICS[] function *) 
-S$HARMONICS[             (* -- generate harmonics *)
+S$HARMONICS[                (* -- generate harmonics *)
 	2,                   (* -- max order *)
 	List[FR1,FR2]        (* -- basis *)
 ]
@@ -214,7 +215,7 @@ S$HARMONICS[             (* -- generate harmonics *)
 ```
 ```Mathematica
 (* Interface to sddsnaff is avalible with S$SDDSNAFF[] function *) 
-SR4 = S$SDDSNAFF[       (* -- sddsnaff *)
+SR4 = S$SDDSNAFF[          (* -- sddsnaff *)
 	2,                  (* -- # of frequencies to look for *)
 	SIG2                (* -- input signal *)
 ]
