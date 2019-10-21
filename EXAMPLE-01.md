@@ -259,7 +259,7 @@ ListPlot[
 (* {871} *)
 (* {871,1741,2610,3480} *)
 ```
-![](https://github.com/i-a-morozov/WIKI/blob/master/s_e01_p04.png)
+
 ```Mathematica
 (* Periodogram[] function can be used for spectra computation *)
 Periodogram[
