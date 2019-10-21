@@ -52,8 +52,7 @@ TRJ3 = NestList[MAP,List[0.7,0.,0.1,0.0],S$WINDOW$LENGTH-1] ;           (* -- gr
 Grid[
 	List[
 		List[
-			ListPlot[
-				List[Part[TRJ1,All,List[1,2]],Part[TRJ2,All,List[1,2]],Part[TRJ3,All,List[1,2]]],
+			ListPlot[				List[Part[TRJ1,All,List[1,2]],Part[TRJ2,All,List[1,2]],Part[TRJ3,All,List[1,2]]],
 				AspectRatio->1,
 				PlotTheme->"Detailed",
 				ImageSize->400,
